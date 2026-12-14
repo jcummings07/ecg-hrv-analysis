@@ -15,12 +15,12 @@ import matplotlib
 matplotlib.use("Agg")  # draw straight to a file, no window needed
 import matplotlib.pyplot as plt
 import numpy as np
-import wfdb
 
 from ecg_processing import bandpass_filter, detect_r_peaks, evaluate_detections
+from mitdb import load_record
 
 ROOT = Path(__file__).parent
-RECORD_PATH = ROOT / "data" / "mitdb" / "100"
+RECORD = "100"
 OUTPUT_PATH = ROOT / "figures" / "r_peak_detection_record100_first10s.png"
 
 LEAD = "MLII"          # upright R waves, the standard lead for beat detection
@@ -28,26 +28,10 @@ LOW_CUTOFF_HZ = 0.5    # below this: baseline wander from breathing and movement
 HIGH_CUTOFF_HZ = 40.0  # above this: muscle noise and 60 Hz power-line interference
 PLOT_SECONDS = 10
 
-# Annotation symbols that mark a heartbeat. Others (like "+", a rhythm
-# change) are notes on the recording, not beats.
-BEAT_SYMBOLS = set("NLRBAaJSVrFejnE/fQ?")
-
 LINE_COLOR = "#1f4e79"
 BEAT_COLOR = "#d1495b"
 TEXT_COLOR = "#333333"
 GRID_COLOR = "#e5e5e5"
-
-
-def load_record():
-    """Return the chosen lead (mV), sampling rate, and annotated beat locations."""
-    record = wfdb.read_record(RECORD_PATH, layout="uniform", channel_names=[LEAD])
-    ecg = record.signals.values[:, 0]
-    fs = int(record.metadata.fs)
-
-    annotations = wfdb.read_annotations(RECORD_PATH, annotator="atr")
-    is_beat = np.array([symbol in BEAT_SYMBOLS for symbol in annotations.symbol])
-    reference_beats = np.asarray(annotations.sample)[is_beat]
-    return ecg, fs, reference_beats
 
 
 def style_axis(ax):
@@ -98,7 +82,7 @@ def plot_detection(raw, clean, r_peaks, fs):
 
 
 def main():
-    raw, fs, reference_beats = load_record()
+    raw, fs, reference_beats = load_record(RECORD, LEAD)
     print(f"Loaded {len(raw) / fs / 60:.1f} min of lead {LEAD} at {fs} Hz, "
           f"{len(reference_beats)} annotated beats")
 

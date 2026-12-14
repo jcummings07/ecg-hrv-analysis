@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# Let tests import the project's modules (ecg_processing, mitdb, ...) from the repo root.
+pythonpath = ["."]
+testpaths = ["tests"]

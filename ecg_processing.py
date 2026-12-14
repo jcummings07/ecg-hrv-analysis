@@ -180,6 +180,8 @@ def evaluate_detections(detected, reference, fs, tolerance_s=0.150):
 
     Sensitivity = TP / (TP + FN): share of real beats we found.
     PPV         = TP / (TP + FP): share of our detections that were real.
+    A score with nothing to divide by (e.g. PPV when nothing was detected)
+    is undefined and returned as NaN ("not a number").
     """
     tolerance = int(tolerance_s * fs)
     detected = np.sort(detected)
@@ -200,6 +202,11 @@ def evaluate_detections(detected, reference, fs, tolerance_s=0.150):
         "true_positives": true_positives,
         "false_negatives": false_negatives,
         "false_positives": false_positives,
-        "sensitivity": true_positives / (true_positives + false_negatives),
-        "ppv": true_positives / (true_positives + false_positives),
+        "sensitivity": safe_ratio(true_positives, true_positives + false_negatives),
+        "ppv": safe_ratio(true_positives, true_positives + false_positives),
     }
+
+
+def safe_ratio(numerator, denominator):
+    """numerator / denominator, or NaN when the denominator is 0."""
+    return numerator / denominator if denominator else float("nan")
